@@ -40,9 +40,7 @@ Property.visible = true
 function Property:new(class, propertyName, defaultValue)
 	---@type any # The default value of this Property
 	self.defaultValue = defaultValue
-	if defaultValue == nil then
-		self.defaultValue = class[propertyName] or self:newValue()
-	end
+	---@type string # The property name, which is used like `object[propertyName]`
 	self.propertyName = propertyName
 	---@type Property? # If this Property is a subproperty, the super property is what this one is a part of
 	self.superProperty = nil

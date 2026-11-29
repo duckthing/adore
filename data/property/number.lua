@@ -1,15 +1,22 @@
 local Property = require "data.property"
+local mathMin, mathMax = math.min, math.max
 
 ---@class Property.Number: Property
 local Number = Property:extend()
 Number.TYPE = "number"
+
 local HUGE = math.huge
+---@type number # The lowest value allowed, inclusive
+Number.min = -HUGE
+---@type number # The highest value allowed, inclusive (if the step allows it)
+Number.max = HUGE
+Number.step = 0
 
 function Number:new(class, property, defaultValue, min, max, step, setter)
 	Number.super.new(self, class, property, defaultValue or 0)
-	self.min = min or -HUGE
-	self.max = max or HUGE
-	self.step = step or 0
+	self.min = min
+	self.max = max
+	self.step = step
 
 	if setter then self:withSetter(setter) end
 end
@@ -23,7 +30,7 @@ function Number:sanitize(num)
 	local min, max, step =
 		self.min, self.max, self.step
 
-	local final = math.max(min, math.min(num, max))
+	local final = mathMax(min, mathMin(num, max))
 	if min ~= -HUGE and step > 0 then
 		final = final - ((final - min) % step)
 	elseif max ~= HUGE and step > 0 then
@@ -45,10 +52,10 @@ end
 function Number:stepTowards(from, to, amount)
 	if to > from then
 		-- Increasing
-		self:sanitize(math.min(from + amount, to))
+		self:sanitize(mathMin(from + amount, to))
 	else
 		-- Decreasing
-		self:sanitize(math.max(from - amount, to))
+		self:sanitize(mathMax(from - amount, to))
 	end
 end
 
