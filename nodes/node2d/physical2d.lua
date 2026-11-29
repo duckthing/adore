@@ -17,17 +17,20 @@ local bit = Common("bitlib")
 ---@overload fun(x: number?, y: number?): Physical2d
 local Physical2d = Node2d:extend()
 Physical2d.CLASS_NAME = "Physical2d"
+-- This should be set in your class definition, not inside of :new()
+Physical2d.defaultBodyType = "dynamic"
+
+---Used by fixtures
 Physical2d.defaultCategory = 1
 Physical2d.defaultMask = 1
 Physical2d.defaultGroupIndex = 0
-
--- These should be set in your class definition, not inside of :new()
-Physical2d.defaultBodyType = "dynamic"
-Physical2d.defaultLinearDamping = 0
-Physical2d.defaultAngularDamping = 0
-Physical2d.defaultFixedRotation = false
 Physical2d.defaultFriction = 0
 Physical2d.defaultRestitution = 0
+
+---Used by the body
+Physical2d._linearDamping = 0
+Physical2d._angularDamping = 0
+Physical2d._fixedRotation = false
 
 ---@type Vec2 # A unit vector that points "upwards". This is used for :isOnFloor() and the like.
 Physical2d.upDirection = Vec2(0, -1)
@@ -79,6 +82,11 @@ function Physical2d:new(x, y)
 	---@type boolean # Whether this body can be used in the physics simulation (if it's in the tree); use :setActive() for this
 	self._active = true
 
+	---@type Vec2? # Will set the linear velocity to this and remove it when the body is added
+	self._queuedLV = nil
+	---@type number? # Will set the angular velocity to this and remove it when the body is added
+	self._queuedAV = nil
+
 	-- Move this Transform over to the body's transform
 	-- self._localTransform:setTransformation(self.body:getTransform())
 	self._globalTransform:setMatrix(self:getParentGlobalTransform():getMatrix())
@@ -97,16 +105,103 @@ function Physical2d:setActive(status)
 	end
 end
 
+---Sets the linear damping on this Physical2d
+---@param ld number
+function Physical2d:setLinearDamping(ld)
+	if self._linearDamping ~= ld then
+		self._linearDamping = ld
+		local body = self.body
+		if body then body:setLinearDamping(ld) end
+	end
+end
+
+---Sets the angular damping on this Physical2d
+---@param damping number
+function Physical2d:setAngularDamping(damping)
+	if self._angularDamping ~= damping then
+		self._angularDamping = damping
+		local body = self.body
+		if body then body:setAngularDamping(damping) end
+	end
+end
+
+---Sets whether this Physical2d can rotate
+---@param fixed boolean
+function Physical2d:setFixedRotation(fixed)
+	if self._fixedRotation ~= fixed then
+		self._fixedRotation = fixed
+		local body = self.body
+		if body then body:setFixedRotation(fixed) end
+	end
+end
+
+---Sets the linear velocity of this Physical2d with a Vec2
+---* If the love.Body is not in the world, it will set it when the body is created
+---@param linearVel Vec2
+function Physical2d:setLinearVelocity(linearVel)
+	local body = self.body
+	if body then
+		body:setLinearVelocity(linearVel.x, linearVel.y)
+	else
+		self._queuedLV = linearVel
+	end
+end
+
+---Returns the linear velocity of this Physical2d as a Vec2
+---@return Vec2? linearVel
+function Physical2d:getLinearVelocity()
+	local body = self.body
+	if body then
+		return Vec2(body:getLinearVelocity())
+	else
+		return self._queuedLV
+	end
+end
+
+---Sets the angular velocity of this Physical2d
+---* If the love.Body is not in the world, it will set it when the body is created
+---@param w number
+function Physical2d:setAngularVelocity(w)
+	local body = self.body
+	if body then
+		body:setAngularVelocity(w)
+	else
+		self._queuedAV = w
+	end
+end
+
+---Returns the angular velocity of this Physical2d as a Vec2
+---@return number? angularVel
+function Physical2d:getAngularVelocity()
+	local body = self.body
+	if body then
+		return body:getAngularVelocity()
+	else
+		return self._queuedAV
+	end
+end
+
 ---Called whenever a love.Body is added to the love.World (usually when added to the tree)
 ---@param body love.Body
 function Physical2d:onBodyAdded(body)
 	body:setActive(self._active and self._inTree) -- this will be set depending on `self._active` + tree status
-	body:setLinearDamping(self.defaultLinearDamping)
-	body:setAngularDamping(self.defaultAngularDamping)
-	body:setFixedRotation(self.defaultFixedRotation)
+	body:setLinearDamping(self._linearDamping)
+	body:setAngularDamping(self._angularDamping)
+	body:setFixedRotation(self._fixedRotation)
 	body:setTransform(self:getWorldPositionAndRotation())
+	local lv = self._queuedLV
+	if lv then
+		body:setLinearVelocity(lv.x, lv.y)
+		self._queuedLV = nil
+	end
+	local av = self._queuedAV
+	if av then
+		body:setAngularVelocity(av)
+		self._queuedAV = nil
+	end
 end
 
+---[Internal] Creates the love.Body for the love.World, if it exists
 function Physical2d:_createBody()
 	---@type Viewport
 	---@diagnostic disable-next-line: assign-type-mismatch
@@ -132,6 +227,7 @@ function Physical2d:_createBody()
 	self:onBodyAdded(newBody)
 end
 
+---[Internal] Releases the love.Body from the love.World, if it exists and is valid
 function Physical2d:_releaseBody()
 	local body = self.body
 	if body then
@@ -151,6 +247,25 @@ function Physical2d:_releaseBody()
 			body:release()
 		end
 	end
+end
+
+---Adds a shape to this Physical2d, and returns the Fixture made.
+---Don't use this directly; use CollisionShapes or `:newCollisionShape()` instead.
+---
+---The latter methods will work when parenting this Physical2d to new physics worlds.
+---@param shape love.Shape
+---@param density number?
+---@return love.Fixture
+function Physical2d:_addShape(shape, density)
+	local fixture = love.physics.newFixture(
+		self.body,
+		shape,
+		density
+	)
+	fixture:setFriction(self.defaultFriction)
+	fixture:setRestitution(self.defaultRestitution)
+	fixture:setFilterData(self.defaultCategory, self.defaultMask, self.defaultGroupIndex)
+	return fixture
 end
 
 function Physical2d:onViewportAdded(newViewport)
@@ -173,25 +288,6 @@ function Physical2d:_eAncestorTreeStatusUpdated(...)
 		-- In the tree, no body
 		self:_createBody()
 	end
-end
-
----Adds a shape to this Physical2d, and returns the Fixture made.
----Don't use this directly; use CollisionShapes or `:newCollisionShape()` instead.
----
----The latter methods will work when parenting this Physical2d to new physics worlds.
----@param shape love.Shape
----@param density number?
----@return love.Fixture
-function Physical2d:_addShape(shape, density)
-	local fixture = love.physics.newFixture(
-		self.body,
-		shape,
-		density
-	)
-	fixture:setFriction(self.defaultFriction)
-	fixture:setRestitution(self.defaultRestitution)
-	fixture:setFilterData(self.defaultCategory, self.defaultMask, self.defaultGroupIndex)
-	return fixture
 end
 
 ---Creates a CollisionShape node and parents it to this Physical2d.
@@ -701,13 +797,26 @@ end
 function Physical2d._addDefinition(entry)
 	entry:newBoolean("_active", true, "setActive")
 	entry:newVec2("upDirection")
+	entry:newNumber("floorMaxAngle", Physical2d.floorMaxAngle)
+
+	local motionModes = {
+		grounded = true,
+		floating = true,
+	}
+	entry:newEnum("motionMode", motionModes, "grounded")
+
+	entry:newNumber("_linearDamping", 0, 0, nil, nil, "setLinearDamping")
+	entry:newNumber("_angularDamping", 0, 0, nil, nil, "setAngularDamping")
+	entry:newBoolean("_fixedRotation", false, "setFixedRotation")
+	entry:newVec2("vLinearVelocity")
+		:withGetter("getLinearVelocity")
+		:withSetter("setLinearVelocity")
+	entry:newNumber("vAngularVelocity")
+		:withGetter("getAngularVelocity")
+		:withSetter("setAngularVelocity")
 
 	-- Common override
 	entry:newBoolean("_transformRelativeToParent", false, "setRelativeTransform")
-
-	-- Disable problematic properties
-	entry:newVec2("_scale", Vec2(1, 1), "setScaleVector")
-		:hide()
 end
 
 return Physical2d
