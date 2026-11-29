@@ -10,6 +10,7 @@ local HUGE = math.huge
 Number.min = -HUGE
 ---@type number # The highest value allowed, inclusive (if the step allows it)
 Number.max = HUGE
+---@type number # Valid values are increments from `min` plus `step`
 Number.step = 0
 
 function Number:new(class, property, defaultValue, min, max, step, setter)
