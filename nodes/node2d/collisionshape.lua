@@ -15,16 +15,28 @@ local min = math.min
 local CollisionShape = Node2d:extend()
 CollisionShape.CLASS_NAME = "CollisionShape"
 
+---@type integer
+CollisionShape._category = 1
+---@type integer
+CollisionShape._mask = 65535
+---@type number
+CollisionShape._groupIndex = 0
+---@type number # The density of the shape
+CollisionShape._density = 1
+---@type number # How much this fixture will slow down when dragged on another fixture
+CollisionShape._friction = 0
+---@type number # Bounciness of this ficture
+CollisionShape._restitution = 0
+
 ---@type Vec2 # The "up" direction used for one-way collisions; anything moving "down" will be blocked
 CollisionShape.upDirection = Vec2(0, -1)
 
 ---@param shape love.Shape?
----@param density number?
+---@param density number
 function CollisionShape:new(shape, density)
 	CollisionShape.super.new(self)
 
-	---@type number # The default density of the shape
-	self._density = density or 1
+	self._density = density
 	---@type boolean # Whether physics objects can only collide with objects above this
 	self.oneWayCollision = false
 
@@ -84,16 +96,77 @@ function CollisionShape:setShape(shape)
 	self:_addFixture()
 end
 
----Sets the density the `love.Shape` will have
----@param amount number?
-function CollisionShape:setDensity(amount)
-	amount = amount or 1
-	if self._density ~= amount then
-		self._density = amount
+---Sets the category this CollisionShape belongs to
+---@param category integer # [0..65535]
+function CollisionShape:setCategory(category)
+	if self._category ~= category then
+		self._category = category
 		local fixture = self._fixture
 		if fixture then
-			fixture:setDensity(amount)
+			fixture:setFilterData(category, self._mask, self._groupIndex)
+		end
+	end
+end
+
+---What categories this CollisionShape will collide with
+---@param mask integer # [0..65535]
+function CollisionShape:setMask(mask)
+	if self._mask ~= mask then
+		self._mask = mask
+		local fixture = self._fixture
+		if fixture then
+			fixture:setFilterData(self._category, mask, self._groupIndex)
+		end
+	end
+end
+
+---CollisionShapes will always collide if they have the same positive group
+---index, or never will if they have the same negative group index
+---@param groupIndex integer # [-32768..32767]
+function CollisionShape:setGroupIndex(groupIndex)
+	if self._groupIndex ~= groupIndex then
+		self._groupIndex = groupIndex
+		local fixture = self._fixture
+		if fixture then
+			fixture:setGroupIndex(groupIndex)
+		end
+	end
+end
+
+---Sets the density the `love.Shape` will have
+---@param density number?
+function CollisionShape:setDensity(density)
+	density = density or 1
+	if self._density ~= density then
+		self._density = density
+		local fixture = self._fixture
+		if fixture then
+			fixture:setDensity(density)
 			fixture:getBody():resetMassData()
+		end
+	end
+end
+
+---How much this CollisionShape will slow down during contact
+---@param friction number
+function CollisionShape:setFriction(friction)
+	if self._friction ~= friction then
+		self._friction = friction
+		local fixture = self._fixture
+		if fixture then
+			fixture:setFriction(friction)
+		end
+	end
+end
+
+---How bouncy this CollisionShape is
+---@param restitution number
+function CollisionShape:setRestitution(restitution)
+	if self._restitution ~= restitution then
+		self._restitution = restitution
+		local fixture = self._fixture
+		if fixture then
+			fixture:setRestitution(restitution)
 		end
 	end
 end
@@ -110,8 +183,12 @@ function CollisionShape:_addFixture()
 			self:_transformShape()
 			local shape = self._transformedShape
 			if shape then
-				self._fixture = parent:_addShape(shape, self._density)
-				self._fixture:setUserData(self)
+				local fixture = parent:_addShape(shape, self._density)
+				self._fixture = fixture
+				fixture:setUserData(self)
+				fixture:setFriction(self._friction)
+				fixture:setRestitution(self._restitution)
+				fixture:setFilterData(self._category, self._mask, self._groupIndex)
 				self:_updateGlobalBounds()
 			end
 		end
@@ -168,8 +245,13 @@ function CollisionShape:doesPointOverlap(worldX, worldY)
 end
 
 function CollisionShape._addDefinition(entry)
-	entry:newNumber("_density", 1, 0, nil, nil, "setDensity")
 	entry:newLoveObject("_shape", "Shape", "setShape")
+	entry:newInteger("_category", 1, 0, 65535, nil, "setCategory")
+	entry:newInteger("_mask", 65535, 0, 65535, nil, "setMask")
+	entry:newInteger("_groupIndex", 1, -32768, 32767, nil, "setGroupIndex")
+	entry:newNumber("_density", 1, 0, nil, nil, "setDensity")
+	entry:newNumber("_friction", 1, 0, nil, nil, "setFriction")
+	entry:newNumber("_restitution", 1, 0, nil, nil, "setRestitution")
 	entry:newBoolean("oneWayCollision", false)
 	entry:newVec2("upDirection", CollisionShape.upDirection)
 end

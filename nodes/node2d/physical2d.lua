@@ -20,19 +20,13 @@ Physical2d.CLASS_NAME = "Physical2d"
 -- This should be set in your class definition, not inside of :new()
 Physical2d.defaultBodyType = "dynamic"
 
----Used by fixtures
-Physical2d.defaultCategory = 1
-Physical2d.defaultMask = 1
-Physical2d.defaultGroupIndex = 0
-Physical2d.defaultFriction = 0
-Physical2d.defaultRestitution = 0
-
 ---Used by the body
 Physical2d._linearDamping = 0
 Physical2d._angularDamping = 0
 Physical2d._fixedRotation = false
 
----@type Vec2 # A unit vector that points "upwards". This is used for :isOnFloor() and the like.
+---@type Vec2 # A unit vector that points "upwards". This is used for `:isOnFloor()` and others.
+---Not used for one-way collisions; use `CollisionShape` for that.
 Physical2d.upDirection = Vec2(0, -1)
 ---@type number # What is the maximum angle we can count as the "floor". Default is slightly above 45 degrees.
 Physical2d.floorMaxAngle = 0.786
@@ -262,9 +256,6 @@ function Physical2d:_addShape(shape, density)
 		shape,
 		density
 	)
-	fixture:setFriction(self.defaultFriction)
-	fixture:setRestitution(self.defaultRestitution)
-	fixture:setFilterData(self.defaultCategory, self.defaultMask, self.defaultGroupIndex)
 	return fixture
 end
 
