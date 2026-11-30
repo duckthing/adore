@@ -18,7 +18,7 @@ CollisionShape.CLASS_NAME = "CollisionShape"
 ---@type integer
 CollisionShape._category = 1
 ---@type integer
-CollisionShape._mask = 65535
+CollisionShape._mask = 1
 ---@type number
 CollisionShape._groupIndex = 0
 ---@type number # The density of the shape
@@ -247,7 +247,7 @@ end
 function CollisionShape._addDefinition(entry)
 	entry:newLoveObject("_shape", "Shape", "setShape")
 	entry:newInteger("_category", 1, 0, 65535, nil, "setCategory")
-	entry:newInteger("_mask", 65535, 0, 65535, nil, "setMask")
+	entry:newInteger("_mask", 1, 0, 65535, nil, "setMask")
 	entry:newInteger("_groupIndex", 1, -32768, 32767, nil, "setGroupIndex")
 	entry:newNumber("_density", 1, 0, nil, nil, "setDensity")
 	entry:newNumber("_friction", 1, 0, nil, nil, "setFriction")
