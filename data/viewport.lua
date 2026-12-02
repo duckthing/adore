@@ -963,38 +963,29 @@ end
 ---Converts a world point into a viewport point. Useful for converting an object's position into a UI point.
 ---@param x number
 ---@param y number
----@return number screenX
----@return number screenY
+---@return number viewportX
+---@return number viewportY
 function Viewport:worldToViewportPoint(x, y)
 	return self:getCanvasTransform():transformPoint(x, y)
 end
 
----Assuming this Viewport's window is scaled to the game window, returns the world point associated with the screen point
+---Converts the point from this Viewport's world to the window
 ---@param x number
 ---@param y number
----@return integer worldX
----@return integer worldY
-function Viewport:screenToViewportPoint(x, y)
-	local parent = self._parentViewport
-	if parent then
-		return self:getCanvasTransform():inverseTransformPoint(self:windowToViewportPoint(parent:screenToViewportPoint(x, y)))
-	else
-		return self:getCanvasTransform():inverseTransformPoint(self:windowToViewportPoint(x, y))
-	end
+---@return number windowX
+---@return number windowY
+function Viewport:worldToWindowPoint(x, y)
+	-- TODO: Optimize to not call 2 methods (and also :windowToWorldPoint())
+	return self:viewportToWindowPoint(self:worldToViewportPoint(x, y))
 end
 
----Assuming this Viewport's window is scaled to the game window, returns the world point associated with the screen point
+---Converts the point from the window to this Viewport's world
 ---@param x number
 ---@param y number
----@return integer screenX
----@return integer screenY
-function Viewport:viewportToScreenPoint(x, y)
-	local parent = self._parentViewport
-	if parent then
-		return self:getCanvasTransform():transformPoint(self:windowToViewportPoint(parent:viewportToScreenPoint(x, y)))
-	else
-		return self:getCanvasTransform():transformPoint(self:windowToViewportPoint(x, y))
-	end
+---@return number worldX
+---@return number worldY
+function Viewport:windowToWorldPoint(x, y)
+	return self:viewportToWorldPoint(self:windowToViewportPoint(x, y))
 end
 
 ---Gets the `love.Transform` used for graphics transformations, which is usually based off the camera
@@ -1011,15 +1002,14 @@ end
 ---@return integer viewportX
 ---@return integer viewportY
 function Viewport:getViewportMousePosition()
-	-- TODO: Not implemented
-	return self:screenToViewportPoint(Node._root:getMousePosition())
+	return self:windowToViewportPoint(Node._root:getMousePosition())
 end
 
 ---Assuming this Viewport's window is scaled to the game window, returns the mouse position in the Viewport world
 ---@return integer worldX
 ---@return integer worldY
 function Viewport:getWorldMousePosition()
-	return self:screenToViewportPoint(Node._root:getMousePosition())
+	return self:windowToWorldPoint(Node._root:getMousePosition())
 end
 
 do

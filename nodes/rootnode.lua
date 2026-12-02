@@ -919,7 +919,7 @@ end
 ---@param y integer
 ---@return integer viewportX
 ---@return integer viewportY
-function Root:screenToViewportPoint(x, y)
+function Root:windowToViewportPoint(x, y)
 	return self._viewport:windowToViewportPoint(x, y)
 end
 
@@ -929,7 +929,7 @@ end
 ---@param y integer
 ---@return integer screenX
 ---@return integer screenY
-function Root:viewportToScreenPoint(x, y)
+function Root:viewportToWindowPoint(x, y)
 	return self._viewport:viewportToWindowPoint(x, y)
 end
 

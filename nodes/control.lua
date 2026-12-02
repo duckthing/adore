@@ -1249,7 +1249,8 @@ function Control:_eOnThemeChanged()
 	end
 end
 
----Returns the CanvasLayer, or RootNode, used for layering
+---Returns the CanvasLayer, or RootNode, used for layering.
+---You are probably looking for `Node:getViewport()`.
 ---@return CanvasLayer | RootNode | nil
 function Control:getCanvasLayerUsed()
 	---@type Node?
