@@ -20,7 +20,7 @@ function SpringArm2d:new(x, y, rotation, distance, margin)
 	SpringArm2d.super.new(self, x, y, rotation, distance)
 
 	---@type number # How far to move inwards from the end point, with and without collision
-	self.margin = margin or 20
+	self.margin = margin or 0
 end
 
 function SpringArm2d:update(dt)
