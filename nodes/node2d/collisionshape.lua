@@ -133,6 +133,27 @@ function CollisionShape:setGroupIndex(groupIndex)
 	end
 end
 
+---Sets the category, mask, and group index at once
+---* If a parameter is `nil`, it keeps its existing value
+---@param mask integer? # [0..65535]
+---@param category integer? # [0..65535]
+---@param groupIndex integer? # [-32768..32767]
+function CollisionShape:setFilterData(mask, category, groupIndex)
+	if mask then
+		self._mask = mask
+	end
+	if category then
+		self._category = category
+	end
+	if groupIndex then
+		self._groupIndex = groupIndex
+	end
+	local fixture = self._fixture
+	if fixture then
+		fixture:setFilterData(category or self._category, mask or self._mask, groupIndex or self._groupIndex)
+	end
+end
+
 ---Sets the density the `love.Shape` will have
 ---@param density number?
 function CollisionShape:setDensity(density)
