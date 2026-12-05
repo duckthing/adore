@@ -45,13 +45,13 @@ function Light2d:_drawLight()
 	love.graphics.pop()
 end
 
-function Light2d:onViewportRemoved(oldViewport)
-	oldViewport._lightShash:remove(self)
-end
-
 function Light2d:onViewportAdded(newViewport)
 	local rect = self._globalContentRect
 	newViewport._lightShash:add(self, rect.x, rect.y, rect.w, rect.h)
+end
+
+function Light2d:onViewportRemoved(oldViewport)
+	oldViewport._lightShash:remove(self)
 end
 
 function Light2d:_updateGlobalBounds()

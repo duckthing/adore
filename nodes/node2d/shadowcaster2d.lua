@@ -86,13 +86,13 @@ function Shadow2d:_intDraw()
 end
 function Shadow2d:draw() end
 
-function Shadow2d:onViewportRemoved(oldViewport)
-	oldViewport._shadowShash:remove(self)
-end
-
 function Shadow2d:onViewportAdded(newViewport)
 	local rect = self._globalContentRect
 	newViewport._shadowShash:add(self, rect.x, rect.y, rect.w, rect.h)
+end
+
+function Shadow2d:onViewportRemoved(oldViewport)
+	oldViewport._shadowShash:remove(self)
 end
 
 function Shadow2d:_updateGlobalBounds()
