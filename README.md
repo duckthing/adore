@@ -8,7 +8,8 @@
 > refactors, hidden problems, and missing features that need to be added, so try at your own risk.
 
 Adore is a library to combine the productivity and comfort of Godot with the flexibility of Love2D. It was initially
-created to have a common UI framework between all of my projects, and has grown over time.
+created to have a common UI framework between all of my projects, and has grown over time. Please note that Adore
+is not associated with either of those projects; I made this library because I like both.
 
 Currently built for Love2D **11.5**, with target platforms of **Windows**, **Linux**, and **web**.
 
@@ -60,8 +61,11 @@ Currently built for Love2D **11.5**, with target platforms of **Windows**, **Lin
 * Tweens
 	* A convenient way to create temporary animations
 	* Tween a function parameter with `:tweenArgument`, and run custom code with little boilerplate
-* Math functions can avoid creating intermediary objects
-	* In `Vec2` and `Rect2`, methods that are prefixed with `:i...` are in-place, meaning they overwrite the existing object
+* Math
+	* Convenient helpers for common operations on both `Node2d` and `Control`
+	* Convert between world space, viewport space, and window space through `Viewport`
+	* Math operations are able to avoid creating additional objects
+		* In `Vec2` and `Rect2`, methods that are prefixed with `:i...` are in-place, meaning they overwrite the existing object
 	* FFI is used wherever possible, when supported
 * Game logic
 	* Modify the game speed
@@ -85,7 +89,7 @@ Adore also includes **Toolbox**, an optional, work-in-progress editor.
 * Open any scene to debug, including SceneFunctions written in Lua
 * Start a game from any scene
 * Catch errors as they happen
-	* You can then remove any problematic Nodes and resume a game
+	* ...and resume a game after resolving them
 
 ## Minimal example
 Clone the project into any folder. It may not work outside of your project root (`./adore`).
