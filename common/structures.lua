@@ -11,7 +11,7 @@ do
 
 	if not success then
 		---@diagnostic disable-next-line: undefined-field
-		finalValue = table.new or function() return {} end
+		finalValue = table.new or table.create or function() return {} end
 	end
 
 	---Creates a new table
