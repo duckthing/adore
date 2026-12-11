@@ -53,8 +53,9 @@ function Raycast2d:castTo(gx, gy, maxDistance)
 	self:setDistance(math.min(rightX, maxDistance))
 end
 
+local HUGE = math.huge
 local hitObject = nil
-local fraction = 0
+local fraction = HUGE
 
 ---@param mask number # What to collide with
 ---@param groupIndex number # Our group index
@@ -96,10 +97,12 @@ function Raycast2d:_raycastCallback(
 		return -1
 	end
 
-	-- Return the values
-	hitObject = hit
-	fraction = frac
-	return 0
+	-- Return the values (or update it if this point is closer)
+	if frac < fraction then
+		hitObject = hit
+		fraction = frac
+	end
+	return -1
 end
 
 ---Handles the results from the raycast, with both positions being in global space
@@ -116,7 +119,7 @@ function Raycast2d:_raycastPerform(world, startX, startY, endX, endY)
 
 	local oldObject = self.collidingObject
 	hitObject = nil
-	fraction = -1
+	fraction = HUGE
 
 	if not (startX == endX and startY == endY) then
 		-- We can cast, as the length isn't 0
