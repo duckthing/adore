@@ -74,6 +74,10 @@ local resourcePaths = {
 	["Animation.Library"] = "data.animation.animationlibrary",
 	---@type NinePatch
 	NinePatch = "data.ninepatch",
+	---@type TileSet
+	TileSet = "data.tileset",
+	---@type Tile
+	Tile = "data.tile",
 	---@type ProjectConfig
 	ProjectConfig = "data.projectconfig",
 }

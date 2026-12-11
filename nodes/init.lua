@@ -58,6 +58,8 @@ local nodePaths = {
 			ShadowCaster2d = "nodes.node2d.shadowcaster2d",
 			---@type Particles2d
 			Particles2d = "nodes.node2d.particles2d",
+			---@type TileMap
+			TileMap = "nodes.node2d.tilemap",
 		---@type Control
 		Control = "nodes.control",
 			---@type ColorRect
