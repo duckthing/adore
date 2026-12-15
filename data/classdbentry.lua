@@ -58,7 +58,7 @@ end
 function ClassDBEntry:setPropertyValues(object, values)
 	for propertyName, value in pairs(values) do
 		local property = self:getProperty(propertyName, true)
-		if property and not property.isConstant and property:isValid(value) then
+		if property and property.serializable and property:isValid(value) then
 			property:set(object, propertyName, property:sanitize(value))
 		end
 	end
@@ -177,10 +177,20 @@ function ClassDBEntry:moveToHeader()
 	return self
 end
 
----Makes the last inserted Property constant; set operations will be avoided.
+---Makes the last inserted Property constant
+---* Set operations will be avoided, and de/serialization is disabled
 ---@return self
 function ClassDBEntry:makeConstant()
-	self:last().isConstant = true
+	local last = self:last()
+	last.isConstant = true
+	last.serializable = false
+	return self
+end
+
+---Disallows de/serialization for the last inserted Property
+---@return self
+function ClassDBEntry:disableSerialization()
+	self:last().serializable = false
 	return self
 end
 
@@ -663,7 +673,7 @@ function ClassDBEntry:forEachBinaryProperty(object, recursive, forEach, ...)
 		---@cast class Object
 		for i = 1, #currInfo.propertyList do
 			local property = currInfo.propertyList[i]
-			if not property.isConstant and property.IS_BINARY then
+			if property.serializable and property.IS_BINARY then
 				local propertyName=  property.propertyName
 
 				if Set.mark(alreadyUsedProperties, propertyName) then

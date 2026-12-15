@@ -567,8 +567,8 @@ function ObjectSaver.setPropertiesFromPairs(obj, header, body, binaryBuffer)
 		local t = (i == 1 and header) or body
 		for propertyName, value in pairs(t) do
 			local property = entry:getProperty(propertyName)
-			if property and not property.IS_BINARY and not property.isConstant then
-				-- Property, not a binary blob, not constant
+			if property and not property.IS_BINARY and property.serializable then
+				-- Property, not a binary blob, serializable
 				if not property.DEFER_MODE then
 					-- Not deferred, deserialize immediately
 					-- (It won't rely on resources)

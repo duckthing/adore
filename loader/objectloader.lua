@@ -102,7 +102,7 @@ do
 ---@param fromClass string
 ---@param modified {[string]: any}
 local function insertModifiedValues(node, property, propertyName, fromClass, modified)
-	if not property.IS_BINARY and not property.isConstant then
+	if not property.IS_BINARY and property.serializable then
 		local value = property:get(node, propertyName)
 		if not property:isDefault(value) then
 			-- It's modified

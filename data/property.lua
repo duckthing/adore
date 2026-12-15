@@ -29,6 +29,8 @@ Property.canPoke = true
 ---@type Property.DeferMode # When deserialized and truthy, this Property will have a value that can be deserialized later (as the 3rd return value under ObjectSaver.deserialize)
 Property.DEFER_MODE = false
 
+---@type boolean # If this Property allows de/serialization; disabled if constant
+Property.serializable = true
 Property.isConstant = false
 Property.isHeader = false
 Property.visible = true
