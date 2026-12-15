@@ -195,6 +195,16 @@ function Node2d:setWorldPosition(gx, gy)
 	return self
 end
 
+---Sets the world position of this Node2d to the passed Vec2
+---@generic T: Node2d
+---@param self T | Node2d
+---@param vector Vec2
+---@return T
+function Node2d:setWorldPositionVector(vector)
+	self:setPosition(self:getParentGlobalTransform():inverseTransformPoint(vector.x, vector.y))
+	return self
+end
+
 ---Gets the local position of this Node2D
 ---@return number x
 ---@return number y
@@ -207,6 +217,12 @@ end
 ---@return number gy
 function Node2d:getWorldPosition()
 	return self._globalTransform:transformPoint(0, 0)
+end
+
+---Gets the world position of this Node2D as a Vec2
+---@return Vec2 worldPos
+function Node2d:getWorldPositionVector()
+	return Vec2(self._globalTransform:transformPoint(0, 0))
 end
 
 ---Sets the relative scale
@@ -260,7 +276,7 @@ end
 ---@param self T | Node2d
 ---@param angle number
 ---@return T
-function Node2d:setGlobalRotation(angle)
+function Node2d:setWorldRotation(angle)
 	return self:setRotation(angle - self._ancestorRotation)
 end
 
@@ -423,6 +439,13 @@ function Node2d._addDefinition(entry)
 		subtract = true,
 	}
 	entry:newEnum("_blendMode", blendModeMap, "alpha")
+
+	entry:newNumber("worldRotation", 0, nil, nil, nil, "setWorldRotation")
+		:withGetter("getWorldRotation")
+		:disableSerialization()
+	entry:newVec2("worldPosition", Vec2(0, 0), "setWorldPositionVector")
+		:withGetter("getWorldPositionVector")
+		:disableSerialization()
 end
 
 return Node2d
