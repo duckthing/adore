@@ -710,6 +710,18 @@ function Control:setWorldPosition(gx, gy)
 	return self
 end
 
+---Sets the world position of this Control, relative to its pivot.
+---Can be inconsistent when called frequently; try using `:translate`
+---or the local variant `:setPosition` instead.
+---@generic T: Control
+---@param self T | Control
+---@param vector Vec2
+---@return T
+function Control:setWorldPositionVector(vector)
+	self:setWorldPosition(vector.x, vector.y)
+	return self
+end
+
 ---Gets the local position of this Control, relative to its pivot.
 ---This method is only accurate immediately after a refresh;
 ---use `Control:getViewport():performRefreshesUntilDone()` before to fix.
@@ -727,6 +739,12 @@ end
 ---@return number gy
 function Control:getWorldPosition()
 	return self._globalTransform:transformPoint(self:getPosition())
+end
+
+---Gets the world position of this Control as a Vec2
+---@return Vec2 worldPos
+function Control:getWorldPositionVector()
+	return Vec2(self._globalTransform:transformPoint(self:getPosition()))
 end
 
 ---Translates this Control locally
@@ -1545,6 +1563,14 @@ function Control._addDefinition(entry)
 	entry:newBoolean("clipChildren", false, "setClipChildren")
 	entry:newBoolean("_modalDrawOnTop", false)
 	entry:newBoolean("_modalDrawPreviousModals", true)
+
+	-- Virtual
+	entry:newNumber("worldRotation", 0, nil, nil, nil, "setWorldRotation")
+		:withGetter("getWorldRotation")
+		:disableSerialization()
+	entry:newVec2("worldPosition", Vec2(0, 0), "setWorldPositionVector")
+		:withGetter("getWorldPositionVector")
+		:disableSerialization()
 end
 
 return Control

@@ -134,7 +134,7 @@ function Node2d:_onLocalTransformUpdated()
 	self:_onGlobalTransformChanged()
 end
 
----Translates this Node2D locally
+---Translates this Node2d locally
 ---@generic T: Node2d
 ---@param self T | Node2d
 ---@param x number
@@ -205,21 +205,21 @@ function Node2d:setWorldPositionVector(vector)
 	return self
 end
 
----Gets the local position of this Node2D
+---Gets the local position of this Node2d
 ---@return number x
 ---@return number y
 function Node2d:getPosition()
 	return self._position.x, self._position.y
 end
 
----Gets the world position of this Node2D
+---Gets the world position of this Node2d
 ---@return number gx
 ---@return number gy
 function Node2d:getWorldPosition()
 	return self._globalTransform:transformPoint(0, 0)
 end
 
----Gets the world position of this Node2D as a Vec2
+---Gets the world position of this Node2d as a Vec2
 ---@return Vec2 worldPos
 function Node2d:getWorldPositionVector()
 	return Vec2(self._globalTransform:transformPoint(0, 0))
@@ -440,6 +440,7 @@ function Node2d._addDefinition(entry)
 	}
 	entry:newEnum("_blendMode", blendModeMap, "alpha")
 
+	-- Virtual
 	entry:newNumber("worldRotation", 0, nil, nil, nil, "setWorldRotation")
 		:withGetter("getWorldRotation")
 		:disableSerialization()
