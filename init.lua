@@ -35,7 +35,7 @@ local function fallbackToOthers(type, exclude)
 	for category, loader in pairs(allLazyRequires) do
 		if loader and category ~= exclude then
 			local val = loader[type]
-			if val then
+			if val ~= nil then
 				-- Found it under this category
 				if exclude then
 					-- Print it out if we've checked a category already
@@ -58,7 +58,12 @@ end
 ---@param name `T` | Adore.Libraries
 ---@return T
 Adore.Libraries = function(name)
-	return Libraries[name] or fallbackToOthers(name, "Libraries")
+	local val = Libraries[name]
+	if val ~= nil then
+		return val
+	else
+		return fallbackToOthers(name, "Libraries")
+	end
 end
 
 do
@@ -115,7 +120,12 @@ allLazyRequires.Nodes, allLazyRequires.Resources, allLazyRequires.Common, allLaz
 ---@param name `T` | Adore.Nodes
 ---@return T
 Adore.Nodes = function(name)
-	return Nodes[name] or fallbackToOthers(name, "Nodes")
+	local val = Nodes[name]
+	if val ~= nil then
+		return val
+	else
+		return fallbackToOthers(name, "Nodes")
+	end
 end
 
 ---A Resource is an instanced object that other objects depend on
@@ -123,7 +133,12 @@ end
 ---@param name `T` | Adore.Resources
 ---@return T
 Adore.Resources = function(name)
-	return Resources[name] or fallbackToOthers(name, "Resources")
+	local val = Resources[name]
+	if val ~= nil then
+		return val
+	else
+		return fallbackToOthers(name, "Resources")
+	end
 end
 
 ---Collections of behaviors and primitives commonly found between objects
@@ -131,7 +146,12 @@ end
 ---@param name `T` | Adore.Common
 ---@return T
 Adore.Common = function(name)
-	return Common[name] or fallbackToOthers(name, "Common")
+	local val = Common[name]
+	if val ~= nil then
+		return val
+	else
+		return fallbackToOthers(name, "Common")
+	end
 end
 
 ---Behaviors and objects that are not intended to be used directly by developers.
@@ -140,7 +160,12 @@ end
 ---@param name `T` | Adore.Internal
 ---@return T
 Adore.Internal = function(name)
-	return Internal[name] or fallbackToOthers(name, "Internal")
+	local val = Internal[name]
+	if val ~= nil then
+		return val
+	else
+		return fallbackToOthers(name, "Internal")
+	end
 end
 
 ---User-specified paths
@@ -148,7 +173,12 @@ end
 ---@param name `T` | Adore.Nodes | Adore.Resources | Adore.Common | Adore.Libraries
 ---@return T
 Adore.User = function(name)
-	return User[name] or fallbackToOthers(name, "User")
+	local val = User[name]
+	if val ~= nil then
+		return val
+	else
+		return fallbackToOthers(name, "User")
+	end
 end
 
 ---Everything that can be loaded
